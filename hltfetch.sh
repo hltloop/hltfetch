@@ -120,6 +120,18 @@ main() # {{{
 	
 	while [ "$#" -gt 0 ]; do
 	case "$1" in
+			'--logo')
+				if [ -z "$2" ]; then
+					printf "hltfetch: ERROR: '--logo' must have a value\n"
+					exit 1
+				fi
+				if [ ! -f "$LOGOS/$2.txt" ]; then
+					printf "hltfetch: ERROR: '--logo': logo '%s' not found\n" "$2"
+					exit 1
+				fi
+				logo="$2.txt"
+				shift 2
+				;;
 			'--spacing')
 				if [ -z "$2" ]; then
 					printf "hltfetch: ERROR: '--spacing' must have a value\n"
