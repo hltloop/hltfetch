@@ -10,7 +10,7 @@ Current supported distros: Alpine, Arch, Debian, Fedora, Gentoo, NixOS, Slackwar
 
 - POSIX compatible shell.
 - Busybox or GNU Coreutils (prefer Busybox, some tools implementations might change when using GNU Coreutils).
-- GNU sed.
+- GNU awk.
 
 ## Installating
 
