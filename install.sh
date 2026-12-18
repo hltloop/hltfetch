@@ -4,7 +4,7 @@ PREFIX="${PREFIX:-/usr}"
 SHARE='/usr/share/hltfetch'
 
 if [ $(id -u) -ne 0 ]; then
-	printf 'install.sh: ERROR: this command must be ran with root privileges\n'
+	printf 'install.sh: ERROR: this command must be run with root privileges\n'
 	exit 1
 fi
 
