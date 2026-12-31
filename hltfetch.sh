@@ -81,6 +81,9 @@ buffer_libc() # {{{
 buffer_init() # {{{
 {
 	INIT="$(cat /proc/1/comm)"
+	if [ "$INIT" = 'init' ]; then
+		INIT="$(basename $(readlink -f /sbin/init))"
+	fi
 	save_to_buffer 'init' "$INIT"
 } # }}}
 
