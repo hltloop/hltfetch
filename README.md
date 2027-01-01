@@ -4,7 +4,7 @@
 
 hltfetch is a minimal and simple fetch made in POSIX shell controlled by arguments.
 
-Current supported distros: Alpine, Arch, CachyOS Debian, Fedora, Gentoo, Kali Linux, Linux Mint, LITHIC, NixOS, Slackware, Ubuntu, Void and ZorinOS logos. Every other distro is supported by a generic Tux logo.
+Current supported distros: Alpine, Arch, Artix, Bedrock, CachyOS, Chimera, Crux, Debian, Devuan, Dragonfly, Endeavouros, Fedora, Freebsd, Garuda, Gentoo, Guix, Haiku, Kali Linux, Linux Mint, LITHIC, Manjaro, Mxlinux, Netbsd, NixOS, Openbsd, Opensuse, Raspbian, Rhell, Rocky, Slackware, Tumbleweed, Ubuntu, Void, ZorinOS logos. Every other distro is supported by a generic Tux logo.
 
 ## Dependencies
 
