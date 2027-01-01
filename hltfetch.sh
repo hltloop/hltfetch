@@ -23,7 +23,7 @@ logo='default.txt'
 
 spacing=6
 
-buffer=$(mktemp)
+buffer="$(mktemp)"
 trap 'rm -f "$buffer"' EXIT
 
 # Functions
@@ -38,83 +38,83 @@ save_to_buffer() # {{{
 
 buffer_hostname() # {{{
 {
-	HOST_NAME="$(cat /etc/hostname)"
-	save_to_buffer 'hostname' "$HOST_NAME"
+	host_name="$(cat /etc/hostname)"
+	save_to_buffer 'hostname' "$host_name"
 } # }}}
 
 buffer_uptime() # {{{
 {
 	# thanks sophie for this function, made me save time
-    UPTIME_SECS="$(awk '{ printf "%d", $1 }' /proc/uptime)"
-    DAYS="$((UPTIME_SECS / 86400))"
-    HOURS="$(((UPTIME_SECS % 86400) / 3600))"
-    MINS="$(((UPTIME_SECS % 3600) / 60))"
-	SECS="$((UPTIME_SECS % 60))"
+	uptime_secs="$(awk '{ printf "%d", $1 }' /proc/uptime)"
+	days="$((uptime_secs / 86400))"
+	hours="$(((uptime_secs % 86400) / 3600))"
+	mins="$(((uptime_secs % 3600) / 60))"
+	secs="$((uptime_secs % 60))"
 
-    if [ "$DAYS" -gt 0 ]; then
-        UPTIME_STR="${DAYS}d ${HOURS}h ${MINS}m"
-    elif [ "$HOURS" -gt 0 ]; then
-        UPTIME_STR="${HOURS}h ${MINS}m"
-	elif [ "$MINS" -gt 0 ]; then
-        UPTIME_STR="${MINS}m ${SECS}s"
+	if [ "$days" -gt 0 ]; then
+		uptime_str="${days}d ${hours}h ${mins}m"
+	elif [ "$hours" -gt 0 ]; then
+		uptime_str="${hours}h ${mins}m"
+	elif [ "$mins" -gt 0 ]; then
+		uptime_str="${mins}m ${secs}s"
 	else
-		UPTIME_STR="${SECS}s"
+		uptime_str="${secs}s"
 	fi
 
-    save_to_buffer 'uptime' "$UPTIME_STR"
+	save_to_buffer 'uptime' "$uptime_str"
 } # }}}
 
 buffer_os_release() # {{{
 {
-	PRETTY_NAME="$(grep '^PRETTY_NAME=' /etc/os-release | cut -d'=' -f2 | tr -d "'\"")"
-	save_to_buffer 'os-release' "$PRETTY_NAME"
+	pretty_name="$(grep '^PRETTY_NAME=' /etc/os-release | cut -d'=' -f2 | tr -d "'\"")"
+	save_to_buffer 'os-release' "$pretty_name"
 } # }}}
 
 buffer_shell() # {{{
 {
-	SHELL_NAME="$(echo "$SHELL" | rev | cut -d'/' -f1 | rev)"
-	save_to_buffer 'shell' "$SHELL_NAME"
+	shell_name="$(echo "$SHELL" | rev | cut -d'/' -f1 | rev)"
+	save_to_buffer 'shell' "$shell_name"
 } # }}}
 
 buffer_kernel() # {{{
 {
-	KERNEL="$(uname -r)"
-	save_to_buffer 'kernel' "$KERNEL"
+	kernel="$(uname -r)"
+	save_to_buffer 'kernel' "$kernel"
 } # }}}
 
 buffer_arch() # {{{
 {
-	ARCHITECTURE="$(uname -m)"
-	save_to_buffer 'arch' "$ARCHITECTURE"
+	architecture="$(uname -m)"
+	save_to_buffer 'arch' "$architecture"
 } # }}}
 
 buffer_libc() # {{{
 {
-	if [ -e "/lib/ld-musl-x86_64.so.1" ]; then
-		LIBC='musl'
-	elif [ -e "/lib64/ld-linux-x86-64.so.2" ]; then
-		LIBC='glibc'
+	if [ -e '/lib/ld-musl-x86_64.so.1' ]; then
+		libc='musl'
+	elif [ -e '/lib64/ld-linux-x86-64.so.2' ]; then
+		libc='glibc'
 	else
-		LIBC='unknown'
+		libc='unknown'
 	fi
-	save_to_buffer 'libc' "$LIBC"
+	save_to_buffer 'libc' "$libc"
 } # }}}
 
 buffer_init() # {{{
 {
-	INIT="$(cat /proc/1/comm)"
-	if [ "$INIT" = 'init' ]; then
-		INIT="$(basename $(readlink -f /sbin/init))"
+	init="$(cat /proc/1/comm)"
+	if [ "$init" = 'init' ]; then
+		init="$(basename "$(readlink -f /sbin/init)")"
 	fi
-	save_to_buffer 'init' "$INIT"
+	save_to_buffer 'init' "$init"
 } # }}}
 
 buffer_ram_usage() # {{{
 {
-	MIB_TOTAL_RAM="$(cat /proc/meminfo | grep MemTotal | awk '{ print $2 / 1024 }')"
-	MIB_AVAILABLE_RAM="$(cat /proc/meminfo | grep MemAvailable | awk '{ print $2 / 1024 }')"
-	MIB_RAM_USAGE="$(printf '%s - %s\n' "$MIB_TOTAL_RAM" "$MIB_AVAILABLE_RAM" | bc)"
-	printf '%-10s : %sMiB/%sMiB\n' 'memory' "$MIB_RAM_USAGE" "$MIB_TOTAL_RAM" >> "$buffer"
+	mib_total_ram="$(cat /proc/meminfo | grep MemTotal | awk '{ print $2 / 1024 }')"
+	mib_available_ram="$(cat /proc/meminfo | grep MemAvailable | awk '{ print $2 / 1024 }')"
+	mib_ram_usage="$(printf '%s - %s\n' "$mib_total_ram" "$mib_available_ram" | bc)"
+	printf '%-10s : %sMiB/%sMiB\n' 'memory' "$mib_ram_usage" "$mib_total_ram" >> "$buffer"
 } # }}}
 
 # Help and main
@@ -144,24 +144,24 @@ main() # {{{
 		help
 		exit 1
 	fi
-	
+
 	while [ "$#" -gt 0 ]; do
-	case "$1" in
+		case "$1" in
 			'--logo'|'-L')
-				if [ -z "$2" ]; then
-					printf "hltfetch: ERROR: '--logo' must have a value\n"
+				if [ -z "${2:-}" ]; then
+					printf "hltfetch: ERROR: '--logo' must have a value\n" >&2
 					exit 1
 				fi
 				if [ ! -f "$LOGOS/$2.txt" ]; then
-					printf "hltfetch: ERROR: '--logo': logo '%s' not found\n" "$2"
+					printf "hltfetch: ERROR: '--logo': logo '%s' not found\n" "$2" >&2
 					exit 1
 				fi
 				logo="$2.txt"
 				shift 2
 				;;
 			'--spacing'|'-S')
-				if [ -z "$2" ]; then
-					printf "hltfetch: ERROR: '--spacing' must have a value\n"
+				if [ -z "${2:-}" ]; then
+					printf "hltfetch: ERROR: '--spacing' must have a value\n" >&2
 					exit 1
 				fi
 				spacing="$2"
@@ -177,52 +177,50 @@ main() # {{{
 			'--init'|'-i') buffer_init; shift ;;
 			'--ram-usage'|'-r') buffer_ram_usage; shift ;;
 			*)
-				printf "hltfetch: ERROR: invalid argument '%s'\n" "$1"
+				printf "hltfetch: ERROR: invalid argument '%s'\n" "$1" >&2
 				exit 1
 				;;
 		esac
 	done
-	
+
 	# Getting the logo
-	
-	OS_ID="$(grep '^ID=' /etc/os-release | cut -d'=' -f2 | tr -d "'\"")"
-	
-	if [ -f "$LOGOS/$OS_ID.txt" ]; then
-		logo="$OS_ID.txt"
+
+	os_id="$(grep '^ID=' /etc/os-release | cut -d'=' -f2 | tr -d "'\"")"
+
+	if [ -f "$LOGOS/$os_id.txt" ]; then
+		logo="$os_id.txt"
 	fi
 
-	padding=$(printf '%*s' "$spacing" ' ')
-	
 	awk -v pad="$spacing" -v buf="$buffer" -v logo_file="$LOGOS/$logo" '
 	BEGIN {
 		n=0
 		max=0
-		
+
 		while ((getline line < logo_file) > 0)
 		{
-			if (length(line) > max) 
+			if (length(line) > max)
 				max = length(line)
-			
+
 			logo[n++] = line
 		}
 
 		close(logo_file)
-		
+
 		# buffer
-		
+
 		m=0
 
 		while ((getline line < buf) > 0)
 		{
-			info[m++] = line	
+			info[m++] = line
 		}
 
 		close(buf)
-		
+
 		# max line
 
 		total=(n > m) ? n : m
-	
+
 		# printing
 
 		for (i=0; i < total; i++)
