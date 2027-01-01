@@ -18,7 +18,7 @@ set -u
 
 # Configuration
 
-LOGOS='/usr/share/hltfetch/logos'
+readonly LOGOS='/usr/share/hltfetch/logos'
 logo='default.txt'
 
 spacing=6
@@ -40,6 +40,28 @@ buffer_hostname() # {{{
 {
 	HOST_NAME="$(cat /etc/hostname)"
 	save_to_buffer 'hostname' "$HOST_NAME"
+} # }}}
+
+buffer_uptime() # {{{
+{
+	# thanks sophie for this function, made me save time
+    UPTIME_SECS="$(awk '{ printf "%d", $1 }' /proc/uptime)"
+    DAYS="$((UPTIME_SECS / 86400))"
+    HOURS="$(((UPTIME_SECS % 86400) / 3600))"
+    MINS="$(((UPTIME_SECS % 3600) / 60))"
+	SECS="$((UPTIME_SECS % 60))"
+
+    if [ "$DAYS" -gt 0 ]; then
+        UPTIME_STR="${DAYS}d ${HOURS}h ${MINS}m"
+    elif [ "$HOURS" -gt 0 ]; then
+        UPTIME_STR="${HOURS}h ${MINS}m"
+	elif [ "$MINS" -gt 0 ]; then
+        UPTIME_STR="${MINS}m ${SECS}s"
+	else
+		UPTIME_STR="${SECS}s"
+	fi
+
+    save_to_buffer 'uptime' "$UPTIME_STR"
 } # }}}
 
 buffer_os_release() # {{{
@@ -102,16 +124,18 @@ help() # {{{
 	printf 'hltfetch - fetch\n\n'
 	printf 'Usage: hltfetch [arguments]\n\n'
 	printf 'Arguments:\n'
-	printf '    --spacing <n>  - sets the output spacing\n'
-	printf '    --hostname     - displays the hostname\n'
-	printf '    --os-release   - displays the OS release\n'
-	printf '    --shell        - displays the shell\n'
-	printf '    --kernel       - displays the kernel version\n'
-	printf '    --arch         - displays the architecture\n'
-	printf '    --libc         - displays the libc\n'
-	printf '    --init         - displays the init system\n'
-	printf '    --ram-usage    - displays the RAM usage\n'
-	printf '    -h|--help      - displays this help message\n'
+	printf '    -L|--logo <name>    sets the logo\n'
+	printf '    -S|--spacing <n>    sets the output spacing\n'
+	printf '    -H|--hostname       displays the hostname\n'
+	printf '    -u|--uptime         displays the uptime\n'
+	printf '    -o|--os-release     displays the OS release\n'
+	printf '    -s|--shell          displays the shell\n'
+	printf '    -k|--kernel         displays the kernel version\n'
+	printf '    -a|--arch           displays the architecture\n'
+	printf '    -l|--libc           displays the libc\n'
+	printf '    -i|--init           displays the init system\n'
+	printf '    -r|--ram-usage      displays the RAM usage\n'
+	printf '    -h|--help           displays this help message\n'
 } # }}}
 
 main() # {{{
@@ -123,7 +147,7 @@ main() # {{{
 	
 	while [ "$#" -gt 0 ]; do
 	case "$1" in
-			'--logo')
+			'--logo'|'-L')
 				if [ -z "$2" ]; then
 					printf "hltfetch: ERROR: '--logo' must have a value\n"
 					exit 1
@@ -135,7 +159,7 @@ main() # {{{
 				logo="$2.txt"
 				shift 2
 				;;
-			'--spacing')
+			'--spacing'|'-S')
 				if [ -z "$2" ]; then
 					printf "hltfetch: ERROR: '--spacing' must have a value\n"
 					exit 1
@@ -143,14 +167,15 @@ main() # {{{
 				spacing="$2"
 				shift 2
 				;;
-			'--hostname') buffer_hostname; shift ;;
-			'--os-release') buffer_os_release; shift ;;
-			'--shell') buffer_shell; shift ;;
-			'--kernel') buffer_kernel; shift ;;
-			'--arch') buffer_arch; shift ;;
-			'--libc') buffer_libc; shift ;;
-			'--init') buffer_init; shift ;;
-			'--ram-usage') buffer_ram_usage; shift ;;
+			'--hostname'|'-H') buffer_hostname; shift ;;
+			'--uptime'|'-u') buffer_uptime; shift ;;
+			'--os-release'|'-o') buffer_os_release; shift ;;
+			'--shell'|'-s') buffer_shell; shift ;;
+			'--kernel'|'-k') buffer_kernel; shift ;;
+			'--arch'|'-a') buffer_arch; shift ;;
+			'--libc'|'-l') buffer_libc; shift ;;
+			'--init'|'-i') buffer_init; shift ;;
+			'--ram-usage'|'-r') buffer_ram_usage; shift ;;
 			*)
 				printf "hltfetch: ERROR: invalid argument '%s'\n" "$1"
 				exit 1
