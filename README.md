@@ -17,7 +17,7 @@ Current supported distros: Alpine, Arch, CachyOS Debian, Fedora, Gentoo, Kali Li
 As root:
 
 ```sh
-./install.sh
+make install
 ```
 
 ## How It Works
